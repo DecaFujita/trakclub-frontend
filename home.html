@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="styles.css">
+    <title>Trak Club</title>
+</head>
+<body>
+    <div class="app-layout">
+        <aside class="sidebar" aria-label="Main navigation">
+            <div class="sidebar-header">
+                <a class="sidebar-logo-link" href="index.html">
+                    <img class="sidebar-logo" src="img/logo.png" alt="Trak Club">
+                </a>
+                <p class="sidebar-tagline">all on track.</p>
+            </div>
+            <nav class="sidebar-nav">
+                <button type="button" class="nav-item" data-view="provider">Register your club</button>
+                <button type="button" class="nav-item nav-item--active" data-view="find" aria-current="page">Find a club</button>
+            </nav>
+        </aside>
+
+        <main class="main">
+            <section id="view-find" class="view" aria-labelledby="find-heading">
+                <h1 id="find-heading" class="page-title">Find a club</h1>
+                <div class="content-card">
+                    <div class="find-filters">
+                        <label class="find-field">
+                            <span class="find-label">Search by name:</span>
+                            <input type="search" id="filter-name" class="find-input" placeholder="Club name" autocomplete="off">
+                        </label>
+                        <label class="find-field">
+                            <span class="find-label">Search by city:</span>
+                            <select id="filter-city" class="find-input">
+                                <option value="">All cities</option>
+                            </select>
+                        </label>
+                        <label class="find-field">
+                            <span class="find-label">Search by activity:</span>
+                            <select id="filter-activity" class="find-input">
+                                <option value="">All activities</option>
+                            </select>
+                        </label>
+                    </div>
+                    <ul id="club-list" class="club-list" aria-live="polite"></ul>
+                </div>
+            </section>
+
+            <section id="view-provider" class="view" hidden aria-labelledby="prov-heading">
+                <h1 id="prov-heading" class="page-title">Register your club</h1>
+                <div class="content-card content-card--form">
+                    <form id="form-provider" class="panel-form panel-form--in-card">
+                        <label>Name <input type="text" name="name" required></label>
+                        <label>Address <input type="text" name="address"></label>
+                        <label>City <input type="text" name="city"></label>
+                        <label>State <input type="text" name="state"></label>
+                        <label>Phone <input type="text" name="phone"></label>
+                        <label>Website <input type="text" name="website"></label>
+                        <label>Instagram <input type="text" name="instagram"></label>
+                        <label>Description <textarea name="description" rows="3"></textarea></label>
+                        <button type="submit" class="btn-pill btn-pill--primary">Submit</button>
+                    </form>
+                    <p id="provider-feedback" class="form-feedback form-feedback--in-card" role="status"></p>
+                </div>
+            </section>
+        </main>
+    </div>
+    <script src="scripts.js"></script>
+</body>
+</html>
