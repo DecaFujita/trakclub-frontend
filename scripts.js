@@ -1,5 +1,54 @@
 const API_BASE = 'http://127.0.0.1:5000';
 
+const BRAZIL_UFS = [
+  'AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA',
+  'MT', 'MS', 'MG', 'PA', 'PB', 'PR', 'PE', 'PI', 'RJ', 'RN',
+  'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO',
+];
+
+/** Main cities per UF for the provider form (at most two per state). */
+const BR_CITIES = {
+  AC: ['Rio Branco', 'Cruzeiro do Sul'],
+  AL: ['Maceió', 'Arapiraca'],
+  AP: ['Macapá', 'Santana'],
+  AM: ['Manaus', 'Parintins'],
+  BA: ['Salvador', 'Feira de Santana'],
+  CE: ['Fortaleza', 'Juazeiro do Norte'],
+  DF: ['Brasília'],
+  ES: ['Vitória', 'Vila Velha'],
+  GO: ['Goiânia', 'Aparecida de Goiânia'],
+  MA: ['São Luís', 'Imperatriz'],
+  MT: ['Cuiabá', 'Várzea Grande'],
+  MS: ['Campo Grande', 'Dourados'],
+  MG: ['Belo Horizonte', 'Uberlândia'],
+  PA: ['Belém', 'Ananindeua'],
+  PB: ['João Pessoa', 'Campina Grande'],
+  PR: ['Curitiba', 'Londrina'],
+  PE: ['Recife', 'Olinda'],
+  PI: ['Teresina', 'Parnaíba'],
+  RJ: ['Rio de Janeiro', 'Niterói'],
+  RN: ['Natal', 'Mossoró'],
+  RS: ['Porto Alegre', 'Caxias do Sul'],
+  RO: ['Porto Velho', 'Ji-Paraná'],
+  RR: ['Boa Vista', 'Rorainópolis'],
+  SC: ['Florianópolis', 'Joinville'],
+  SP: ['São Paulo', 'Campinas'],
+  SE: ['Aracaju', 'Nossa Senhora do Socorro'],
+  TO: ['Palmas', 'Araguaína'],
+};
+
+const PROVIDER_FORM_API_FIELDS = [
+  'name',
+  'address',
+  'city',
+  'state',
+  'phone',
+  'website',
+  'email',
+  'instagram',
+  'description',
+];
+
 let allProviders = [];
 let providersLoaded = false;
 let filterListenersAttached = false;
@@ -39,13 +88,55 @@ function applyHashToView() {
 applyHashToView();
 window.addEventListener('hashchange', applyHashToView);
 
+function fillProviderStateSelect() {
+  const sel = document.getElementById('prov-state');
+  if (!sel) return;
+  const opt0 = document.createElement('option');
+  opt0.value = '';
+  opt0.textContent = 'Chose a state';
+  sel.replaceChildren(opt0);
+  BRAZIL_UFS.forEach((uf) => {
+    const o = document.createElement('option');
+    o.value = uf;
+    o.textContent = uf;
+    sel.appendChild(o);
+  });
+}
+
+function updateProviderSelectStyles() {
+  document.querySelectorAll('#form-provider select.provider-select').forEach((el) => {
+    el.classList.toggle('has-value', Boolean(el.value));
+  });
+}
+
+function initProviderForm() {
+  const form = document.getElementById('form-provider');
+  const stateSel = document.getElementById('prov-state');
+  if (!form || !stateSel) return;
+  fillProviderStateSelect();
+  const sync = () => updateProviderSelectStyles();
+  stateSel.addEventListener('change', sync);
+  stateSel.addEventListener('input', sync);
+  form.addEventListener('reset', () => {
+    requestAnimationFrame(updateProviderSelectStyles);
+  });
+  updateProviderSelectStyles();
+}
+
+initProviderForm();
+
 document.getElementById('form-provider').addEventListener('submit', async (e) => {
   e.preventDefault();
   const feedback = document.getElementById('provider-feedback');
   feedback.textContent = '';
   feedback.classList.remove('is-error', 'is-ok');
 
-  const fd = new FormData(e.target);
+  const form = e.target;
+  const fd = new FormData();
+  PROVIDER_FORM_API_FIELDS.forEach((name) => {
+    const el = form.elements.namedItem(name);
+    if (el) fd.append(name, el.value);
+  });
   try {
     const res = await fetch(`${API_BASE}/provider`, {
       method: 'POST',
@@ -55,7 +146,8 @@ document.getElementById('form-provider').addEventListener('submit', async (e) =>
     if (res.ok) {
       feedback.classList.add('is-ok');
       feedback.textContent = 'Club registered successfully.';
-      e.target.reset();
+      form.reset();
+      updateProviderSelectStyles();
       providersLoaded = false;
       if (!document.getElementById('view-find').hidden) {
         loadClubData();
@@ -96,13 +188,24 @@ function getFilteredProviders() {
   });
 }
 
+function updateSelectPlaceholderStyles() {
+  document.querySelectorAll('.find-select').forEach((sel) => {
+    sel.classList.toggle('has-value', Boolean(sel.value));
+  });
+}
+
 function attachFilterListeners() {
   if (filterListenersAttached) return;
   filterListenersAttached = true;
-  ['filter-name', 'filter-city', 'filter-activity'].forEach((id) => {
+  document.getElementById('filter-name').addEventListener('input', renderClubList);
+  ['filter-city', 'filter-activity'].forEach((id) => {
     const el = document.getElementById(id);
-    el.addEventListener('input', renderClubList);
-    el.addEventListener('change', renderClubList);
+    const run = () => {
+      updateSelectPlaceholderStyles();
+      renderClubList();
+    };
+    el.addEventListener('change', run);
+    el.addEventListener('input', run);
   });
 }
 
@@ -181,6 +284,7 @@ function fillCitySelect() {
     sel.appendChild(o);
   });
   if (cities.includes(current)) sel.value = current;
+  updateSelectPlaceholderStyles();
 }
 
 function fillActivitySelect(activities) {
@@ -198,6 +302,7 @@ function fillActivitySelect(activities) {
     sel.appendChild(o);
   });
   if ([...sel.options].some((o) => o.value === current)) sel.value = current;
+  updateSelectPlaceholderStyles();
 }
 
 async function loadClubData() {

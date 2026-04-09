@@ -27,22 +27,16 @@
                 <h1 id="find-heading" class="page-title">Find a club</h1>
                 <div class="content-card">
                     <div class="find-filters">
-                        <label class="find-field">
-                            <span class="find-label">Search by name:</span>
-                            <input type="search" id="filter-name" class="find-input" placeholder="Club name" autocomplete="off">
-                        </label>
-                        <label class="find-field">
-                            <span class="find-label">Search by city:</span>
-                            <select id="filter-city" class="find-input">
-                                <option value="">All cities</option>
+                        <p class="find-section-label">Search by:</p>
+                        <div class="find-row" role="group" aria-label="Search filters">
+                            <input type="text" id="filter-name" class="find-underline" placeholder="All clubs" autocomplete="off" inputmode="search">
+                            <select id="filter-activity" class="find-underline find-select" aria-label="Activity">
+                                <option value="">activity</option>
                             </select>
-                        </label>
-                        <label class="find-field">
-                            <span class="find-label">Search by activity:</span>
-                            <select id="filter-activity" class="find-input">
-                                <option value="">All activities</option>
+                            <select id="filter-city" class="find-underline find-select" aria-label="City">
+                                <option value="">city</option>
                             </select>
-                        </label>
+                        </div>
                     </div>
                     <ul id="club-list" class="club-list" aria-live="polite"></ul>
                 </div>
@@ -51,16 +45,55 @@
             <section id="view-provider" class="view" hidden aria-labelledby="prov-heading">
                 <h1 id="prov-heading" class="page-title">Register your club</h1>
                 <div class="content-card content-card--form">
-                    <form id="form-provider" class="panel-form panel-form--in-card">
-                        <label>Name <input type="text" name="name" required></label>
-                        <label>Address <input type="text" name="address"></label>
-                        <label>City <input type="text" name="city"></label>
-                        <label>State <input type="text" name="state"></label>
-                        <label>Phone <input type="text" name="phone"></label>
-                        <label>Website <input type="text" name="website"></label>
-                        <label>Instagram <input type="text" name="instagram"></label>
-                        <label>Description <textarea name="description" rows="3"></textarea></label>
-                        <button type="submit" class="btn-pill btn-pill--primary">Submit</button>
+                    <form id="form-provider" class="provider-form">
+                        <div class="provider-form-fields">
+                            <div class="provider-field">
+                                <label class="provider-field-label" for="prov-name">Name</label>
+                                <input id="prov-name" class="provider-field-control provider-input" type="text" name="name" placeholder="ex.: Trak Club" required autocomplete="organization">
+                            </div>
+                            <div class="provider-field">
+                                <label class="provider-field-label" for="prov-address">Address</label>
+                                <input id="prov-address" class="provider-field-control provider-input" type="text" name="address" placeholder="ex.: Praia do Flamengo" autocomplete="street-address">
+                            </div>
+                            <div class="provider-field">
+                                <label class="provider-field-label" for="prov-state">State</label>
+                                <select id="prov-state" class="provider-field-control provider-input provider-select" name="state" aria-label="State">
+                                    <option value="">Chose a state</option>
+                                </select>
+                            </div>
+                            <div class="provider-field">
+                                <label class="provider-field-label" for="prov-city">City</label>
+                                <input id="prov-city" class="provider-field-control provider-input" type="text" name="city" placeholder="Chose a city" autocomplete="address-level2">
+                            </div>
+                            <div class="provider-field">
+                                <label class="provider-field-label" for="prov-phone">Phone</label>
+                                <input id="prov-phone" class="provider-field-control provider-input" type="tel" name="phone" placeholder="ex.: (21) 9999 9999" autocomplete="tel">
+                            </div>
+                            <div class="provider-field">
+                                <label class="provider-field-label" for="prov-website">Website</label>
+                                <input id="prov-website" class="provider-field-control provider-input" type="text" name="website" placeholder="ex.: www.trakclub.com" autocomplete="url">
+                            </div>
+                            <div class="provider-field">
+                                <label class="provider-field-label" for="prov-instagram">Instagram</label>
+                                <input id="prov-instagram" class="provider-field-control provider-input" type="text" name="instagram" placeholder="ex.: @trakclub" autocomplete="off">
+                            </div>
+                            <div class="provider-field">
+                                <label class="provider-field-label" for="prov-email">Email</label>
+                                <input id="prov-email" class="provider-field-control provider-input" type="email" name="email" placeholder="ex.: trak@club.com" autocomplete="email">
+                            </div>
+                            <div class="provider-field provider-field--textarea">
+                                <label class="provider-field-label" for="prov-description">Description</label>
+                                <textarea id="prov-description" class="provider-field-control provider-textarea" name="description" rows="4" placeholder="Let people know more about your club"></textarea>
+                            </div>
+                        </div>
+                        <footer class="provider-form-footer">
+                            <span class="provider-form-footer-text">Register your sessions</span>
+                            <button type="submit" class="provider-form-submit" aria-label="Submit club registration">
+                                <svg class="provider-form-submit-icon" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                    <path d="M7 4l7 6-7 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                            </button>
+                        </footer>
                     </form>
                     <p id="provider-feedback" class="form-feedback form-feedback--in-card" role="status"></p>
                 </div>
