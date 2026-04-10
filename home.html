@@ -1,105 +1,413 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="styles.css">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="tailwind-utilities.css" />
+    <link rel="icon" href="img/favicon.ico" type="image/x-icon" />
     <title>Trak Club</title>
-</head>
-<body>
+  </head>
+  <body>
     <div class="app-layout">
-        <aside class="sidebar" aria-label="Main navigation">
-            <div class="sidebar-header">
-                <a class="sidebar-logo-link" href="index.html">
-                    <img class="sidebar-logo" src="img/logo.png" alt="Trak Club">
-                </a>
-                <p class="sidebar-tagline">all on track.</p>
-            </div>
-            <nav class="sidebar-nav">
-                <button type="button" class="nav-item" data-view="provider">Register your club</button>
-                <button type="button" class="nav-item nav-item--active" data-view="find" aria-current="page">Find a club</button>
-            </nav>
-        </aside>
+      <aside class="sidebar" aria-label="Main navigation">
+        <a class="sidebar-logo-link" href="index.html">
+          <img class="sidebar-logo" src="img/logo.png" alt="Trak Club" />
+        </a>
+        <nav class="sidebar-nav">
+          <button type="button" class="nav-item" data-view="provider">
+            Register your club
+          </button>
+          <button
+            type="button"
+            class="nav-item nav-item--active"
+            data-view="find"
+            aria-current="page"
+          >
+            Clubs
+          </button>
+        </nav>
+      </aside>
 
-        <main class="main">
-            <section id="view-find" class="view" aria-labelledby="find-heading">
-                <h1 id="find-heading" class="page-title">Find a club</h1>
-                <div class="content-card">
-                    <div class="find-filters">
-                        <p class="find-section-label">Search by:</p>
-                        <div class="find-row" role="group" aria-label="Search filters">
-                            <input type="text" id="filter-name" class="find-underline" placeholder="All clubs" autocomplete="off" inputmode="search">
-                            <select id="filter-activity" class="find-underline find-select" aria-label="Activity">
-                                <option value="">activity</option>
-                            </select>
-                            <select id="filter-city" class="find-underline find-select" aria-label="City">
-                                <option value="">city</option>
-                            </select>
-                        </div>
+      <main class="main">
+        <section id="view-find" class="view" aria-labelledby="find-heading">
+          <h1 id="find-heading" class="page-title">Clubs</h1>
+          <div class="content-card">
+            <!-- Todo: Add the find filters here -->
+
+            <!-- <div class="find-filters">
+              <p class="find-section-label">Search by:</p>
+              <div class="find-row" role="group" aria-label="Search filters">
+                <input
+                  type="text"
+                  id="filter-name"
+                  class="find-underline"
+                  placeholder="All clubs"
+                  autocomplete="off"
+                  inputmode="search"
+                />
+                <select
+                  id="filter-activity"
+                  class="find-underline find-select"
+                  aria-label="Activity"
+                >
+                  <option value="">activity</option>
+                </select>
+                <select
+                  id="filter-city"
+                  class="find-underline find-select"
+                  aria-label="City"
+                >
+                  <option value="">city</option>
+                </select>
+              </div>
+            </div> -->
+            <ul id="club-list" class="club-list" aria-live="polite"></ul>
+          </div>
+        </section>
+        <section
+          id="view-provider"
+          class="view"
+          hidden
+          aria-labelledby="prov-heading"
+        >
+          <h1 id="prov-heading" class="page-title">Register your club</h1>
+          <div class="content-card">
+            <form id="form-provider" class="provider-form" novalidate>
+              <!-- CLUB REGISTRATION STEP -->
+              <div
+                id="provider-step-main"
+                class="provider-step"
+                data-provider-step="main"
+              >
+                <div class="provider-form-fields">
+                  <div class="provider-field">
+                    <label class="provider-field-label" for="prov-name"
+                      >Name<span class="required-asterisk" aria-hidden="true"
+                        >*</span
+                      ></label
+                    >
+                    <input
+                      id="prov-name"
+                      class="provider-field-control provider-input"
+                      type="text"
+                      name="name"
+                      placeholder="ex.: Trak Club"
+                      required
+                      autocomplete="organization"
+                    />
+                  </div>
+                  <div class="provider-field">
+                    <label class="provider-field-label" for="prov-address"
+                      >Address</label
+                    >
+                    <input
+                      id="prov-address"
+                      class="provider-field-control provider-input"
+                      type="text"
+                      name="address"
+                      placeholder="ex.: Praia do Flamengo"
+                      autocomplete="street-address"
+                    />
+                  </div>
+                  <div class="provider-field">
+                    <label class="provider-field-label" for="prov-state"
+                      >State<span class="required-asterisk" aria-hidden="true"
+                        >*</span
+                      ></label
+                    >
+                    <select
+                      id="prov-state"
+                      class="provider-field-control provider-input provider-select"
+                      name="state"
+                      required
+                      aria-label="State"
+                    >
+                      <option value="">Choose a state</option>
+                    </select>
+                  </div>
+                  <div class="provider-field">
+                    <label class="provider-field-label" for="prov-city"
+                      >City<span class="required-asterisk" aria-hidden="true"
+                        >*</span
+                      ></label
+                    >
+                    <select
+                      id="prov-city"
+                      class="provider-field-control provider-input provider-select"
+                      name="city"
+                      required
+                      aria-label="City"
+                    >
+                      <option value="">Choose a city</option>
+                    </select>
+                  </div>
+                  <div class="provider-field">
+                    <label class="provider-field-label" for="prov-phone"
+                      >Phone</label
+                    >
+                    <input
+                      id="prov-phone"
+                      class="provider-field-control provider-input"
+                      type="tel"
+                      name="phone"
+                      placeholder="ex.: (21) 9999 9999"
+                      autocomplete="tel"
+                    />
+                  </div>
+                  <div class="provider-field">
+                    <label class="provider-field-label" for="prov-instagram"
+                      >Instagram<span
+                        class="required-asterisk"
+                        aria-hidden="true"
+                        >*</span
+                      ></label
+                    >
+                    <input
+                      id="prov-instagram"
+                      class="provider-field-control provider-input"
+                      type="text"
+                      name="instagram"
+                      placeholder="ex.: @trakclub"
+                      required
+                      autocomplete="off"
+                    />
+                  </div>
+                  <div class="provider-field">
+                    <label class="provider-field-label" for="prov-email"
+                      >Email</label
+                    >
+                    <input
+                      id="prov-email"
+                      class="provider-field-control provider-input"
+                      type="email"
+                      name="email"
+                      placeholder="ex.: trak@club.com"
+                      autocomplete="email"
+                    />
+                  </div>
+                  <div class="provider-field provider-field--textarea">
+                    <label class="provider-field-label" for="prov-description"
+                      >Description</label
+                    >
+                    <textarea
+                      id="prov-description"
+                      class="provider-field-control provider-textarea"
+                      name="description"
+                      rows="4"
+                      placeholder="Let people know more about your club"
+                    ></textarea>
+                  </div>
+                </div>
+                <footer class="provider-form-footer">
+                  <p class="provider-form-required-legend">
+                    <span class="provider-form-required-star" aria-hidden="true"
+                      >*</span
+                    >required
+                  </p>
+                  <div
+                    class="provider-form-footer-end provider-form-footer-end--save-club"
+                  >
+                    <button
+                      type="button"
+                      id="save-provider"
+                      class="provider-form-submit provider-form-submit--with-label"
+                      aria-label="Save club"
+                    >
+                      Save club
+                    </button>
+                    <p class="provider-form-footer-hint">
+                      Next, register the club's sessions
+                    </p>
+                  </div>
+                </footer>
+              </div>
+            </form>
+
+            <!-- Sessions: POST /session (provider_id from club save) -->
+            <form id="form-session" class="provider-form" novalidate>
+              <div
+                id="provider-step-sessions"
+                class="provider-step"
+                data-provider-step="sessions"
+                hidden
+              >
+                <div id="session-rows" class="provider-form-fields">
+                  <div class="session-block">
+                    <div class="provider-field mb-4">
+                      <label
+                        class="provider-field-label"
+                        for="prov-session-activity-0"
+                        >Activity<span
+                          class="required-asterisk"
+                          aria-hidden="true"
+                          >*</span
+                        ></label
+                      >
+                      <select
+                        id="prov-session-activity-0"
+                        class="provider-field-control provider-input provider-select prov-session-activity"
+                        name="activity_id"
+                        required
+                        aria-label="Activity"
+                      >
+                        <option value="">Select an activity</option>
+                      </select>
                     </div>
-                    <ul id="club-list" class="club-list" aria-live="polite"></ul>
-                </div>
-            </section>
-
-            <section id="view-provider" class="view" hidden aria-labelledby="prov-heading">
-                <h1 id="prov-heading" class="page-title">Register your club</h1>
-                <div class="content-card content-card--form">
-                    <form id="form-provider" class="provider-form">
-                        <div class="provider-form-fields">
-                            <div class="provider-field">
-                                <label class="provider-field-label" for="prov-name">Name</label>
-                                <input id="prov-name" class="provider-field-control provider-input" type="text" name="name" placeholder="ex.: Trak Club" required autocomplete="organization">
-                            </div>
-                            <div class="provider-field">
-                                <label class="provider-field-label" for="prov-address">Address</label>
-                                <input id="prov-address" class="provider-field-control provider-input" type="text" name="address" placeholder="ex.: Praia do Flamengo" autocomplete="street-address">
-                            </div>
-                            <div class="provider-field">
-                                <label class="provider-field-label" for="prov-state">State</label>
-                                <select id="prov-state" class="provider-field-control provider-input provider-select" name="state" aria-label="State">
-                                    <option value="">Chose a state</option>
-                                </select>
-                            </div>
-                            <div class="provider-field">
-                                <label class="provider-field-label" for="prov-city">City</label>
-                                <input id="prov-city" class="provider-field-control provider-input" type="text" name="city" placeholder="Chose a city" autocomplete="address-level2">
-                            </div>
-                            <div class="provider-field">
-                                <label class="provider-field-label" for="prov-phone">Phone</label>
-                                <input id="prov-phone" class="provider-field-control provider-input" type="tel" name="phone" placeholder="ex.: (21) 9999 9999" autocomplete="tel">
-                            </div>
-                            <div class="provider-field">
-                                <label class="provider-field-label" for="prov-website">Website</label>
-                                <input id="prov-website" class="provider-field-control provider-input" type="text" name="website" placeholder="ex.: www.trakclub.com" autocomplete="url">
-                            </div>
-                            <div class="provider-field">
-                                <label class="provider-field-label" for="prov-instagram">Instagram</label>
-                                <input id="prov-instagram" class="provider-field-control provider-input" type="text" name="instagram" placeholder="ex.: @trakclub" autocomplete="off">
-                            </div>
-                            <div class="provider-field">
-                                <label class="provider-field-label" for="prov-email">Email</label>
-                                <input id="prov-email" class="provider-field-control provider-input" type="email" name="email" placeholder="ex.: trak@club.com" autocomplete="email">
-                            </div>
-                            <div class="provider-field provider-field--textarea">
-                                <label class="provider-field-label" for="prov-description">Description</label>
-                                <textarea id="prov-description" class="provider-field-control provider-textarea" name="description" rows="4" placeholder="Let people know more about your club"></textarea>
-                            </div>
+                    <div class="provider-field provider-field--days mb-4">
+                      <span class="provider-field-label" id="session-days-lbl-0"
+                        >Week day<span
+                          class="required-asterisk"
+                          aria-hidden="true"
+                          >*</span
+                        ></span
+                      >
+                      <div class="session-days-column">
+                        <div
+                          class="session-days"
+                          role="radiogroup"
+                          aria-labelledby="session-days-lbl-0"
+                          aria-required="true"
+                        >
+                          <button
+                            type="button"
+                            class="session-day"
+                            role="radio"
+                            data-day="Mon"
+                            aria-checked="false"
+                          >
+                            Mon
+                          </button>
+                          <button
+                            type="button"
+                            class="session-day"
+                            role="radio"
+                            data-day="Tue"
+                            aria-checked="false"
+                          >
+                            Tue
+                          </button>
+                          <button
+                            type="button"
+                            class="session-day"
+                            role="radio"
+                            data-day="Wed"
+                            aria-checked="false"
+                          >
+                            Wed
+                          </button>
+                          <button
+                            type="button"
+                            class="session-day"
+                            role="radio"
+                            data-day="Thu"
+                            aria-checked="false"
+                          >
+                            Thu
+                          </button>
+                          <button
+                            type="button"
+                            class="session-day"
+                            role="radio"
+                            data-day="Fri"
+                            aria-checked="false"
+                          >
+                            Fri
+                          </button>
+                          <button
+                            type="button"
+                            class="session-day"
+                            role="radio"
+                            data-day="Sat"
+                            aria-checked="false"
+                          >
+                            Sat
+                          </button>
+                          <button
+                            type="button"
+                            class="session-day"
+                            role="radio"
+                            data-day="Sun"
+                            aria-checked="false"
+                          >
+                            Sun
+                          </button>
                         </div>
-                        <footer class="provider-form-footer">
-                            <span class="provider-form-footer-text">Register your sessions</span>
-                            <button type="submit" class="provider-form-submit" aria-label="Submit club registration">
-                                <svg class="provider-form-submit-icon" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                                    <path d="M7 4l7 6-7 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                                </svg>
-                            </button>
-                        </footer>
-                    </form>
-                    <p id="provider-feedback" class="form-feedback form-feedback--in-card" role="status"></p>
+                        <input
+                          type="hidden"
+                          class="session-days-value"
+                          name="weekday"
+                          value=""
+                        />
+                      </div>
+                    </div>
+                    <div class="provider-field mb-4">
+                      <label class="provider-field-label" for="session-time-0"
+                        >Time<span class="required-asterisk" aria-hidden="true"
+                          >*</span
+                        ></label
+                      >
+                      <input
+                        id="session-time-0"
+                        class="provider-field-control provider-input session-time"
+                        type="time"
+                        name="time"
+                        required
+                      />
+                    </div>
+                    <div class="provider-field mb-4">
+                      <label
+                        class="provider-field-label"
+                        for="session-name-0"
+                        >Session name<span class="optional-hint"> (optional)</span></label
+                      >
+                      <input
+                        id="session-name-0"
+                        class="provider-field-control provider-input session-name"
+                        type="text"
+                        name="name"
+                        placeholder="e.g. Morning flow"
+                        autocomplete="off"
+                      />
+                    </div>
+                  </div>
                 </div>
-            </section>
-        </main>
+                <footer
+                  class="provider-form-footer provider-form-footer--sessions"
+                >
+                  <div class="provider-form-footer-start">
+                    <span class="provider-form-footer-text"> Add session </span>
+                    <button
+                      type="button"
+                      id="provider-add-session"
+                      class="provider-form-submit"
+                      aria-label="Add session"
+                    >
+                      <span aria-hidden="true">+</span>
+                    </button>
+                  </div>
+                  <button
+                    type="submit"
+                    id="save-provider-sessions"
+                    class="btn-pill btn-pill--primary"
+                    disabled
+                  >
+                    Save session
+                  </button>
+                </footer>
+              </div>
+            </form>
+
+            <p
+              id="provider-feedback"
+              class="form-feedback form-feedback--in-card"
+              role="status"
+            ></p>
+          </div>
+        </section>
+      </main>
     </div>
     <script src="scripts.js"></script>
-</body>
+  </body>
 </html>
