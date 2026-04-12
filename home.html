@@ -34,35 +34,12 @@
         <section id="view-find" class="view" aria-labelledby="find-heading">
           <h1 id="find-heading" class="page-title">Clubs</h1>
           <div class="content-card">
-            <!-- Todo: Add the find filters here -->
-
-            <!-- <div class="find-filters">
-              <p class="find-section-label">Search by:</p>
-              <div class="find-row" role="group" aria-label="Search filters">
-                <input
-                  type="text"
-                  id="filter-name"
-                  class="find-underline"
-                  placeholder="All clubs"
-                  autocomplete="off"
-                  inputmode="search"
-                />
-                <select
-                  id="filter-activity"
-                  class="find-underline find-select"
-                  aria-label="Activity"
-                >
-                  <option value="">activity</option>
-                </select>
-                <select
-                  id="filter-city"
-                  class="find-underline find-select"
-                  aria-label="City"
-                >
-                  <option value="">city</option>
-                </select>
-              </div>
-            </div> -->
+            <p
+              id="find-feedback"
+              class="form-feedback form-feedback--in-card"
+              role="status"
+              aria-live="polite"
+            ></p>
             <ul id="club-list" class="club-list" aria-live="polite"></ul>
           </div>
         </section>
@@ -73,14 +50,22 @@
           aria-labelledby="prov-heading"
         >
           <h1 id="prov-heading" class="page-title">Register your club</h1>
-          <div class="content-card">
-            <form id="form-provider" class="provider-form" novalidate>
-              <!-- CLUB REGISTRATION STEP -->
-              <div
-                id="provider-step-main"
-                class="provider-step"
-                data-provider-step="main"
-              >
+          <div id="provider-content-card" class="content-card">
+            <div id="provider-session-success" class="provider-session-success" hidden>
+              <p
+                id="provider-success-message"
+                class="form-feedback is-ok provider-success-message"
+                role="status"
+              ></p>
+            </div>
+
+            <div id="provider-wizard">
+            <div
+              id="provider-step-main"
+              class="provider-step"
+              data-provider-step="main"
+            >
+              <form id="form-provider" class="provider-form" novalidate>
                 <div class="provider-form-fields">
                   <div class="provider-field">
                     <label class="provider-field-label" for="prov-name"
@@ -222,17 +207,16 @@
                     </p>
                   </div>
                 </footer>
-              </div>
-            </form>
+              </form>
+            </div>
 
-            <!-- Sessions: POST /session (provider_id from club save) -->
-            <form id="form-session" class="provider-form" novalidate>
-              <div
-                id="provider-step-sessions"
-                class="provider-step"
-                data-provider-step="sessions"
-                hidden
-              >
+            <div
+              id="provider-step-sessions"
+              class="provider-step"
+              data-provider-step="sessions"
+              hidden
+            >
+              <form id="form-session" class="provider-form" novalidate>
                 <div id="session-rows" class="provider-form-fields">
                   <div class="session-block">
                     <div class="provider-field mb-4">
@@ -356,21 +340,6 @@
                         required
                       />
                     </div>
-                    <div class="provider-field mb-4">
-                      <label
-                        class="provider-field-label"
-                        for="session-name-0"
-                        >Session name<span class="optional-hint"> (optional)</span></label
-                      >
-                      <input
-                        id="session-name-0"
-                        class="provider-field-control provider-input session-name"
-                        type="text"
-                        name="name"
-                        placeholder="e.g. Morning flow"
-                        autocomplete="off"
-                      />
-                    </div>
                   </div>
                 </div>
                 <footer
@@ -396,8 +365,9 @@
                     Save session
                   </button>
                 </footer>
-              </div>
-            </form>
+              </form>
+            </div>
+            </div>
 
             <p
               id="provider-feedback"
@@ -408,6 +378,7 @@
         </section>
       </main>
     </div>
+
     <script src="scripts.js"></script>
   </body>
 </html>

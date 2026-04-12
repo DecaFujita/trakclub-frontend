@@ -56,7 +56,6 @@ let createdProviderId = null;
 
 let allProviders = [];
 let providersLoaded = false;
-let filterListenersAttached = false;
 
 /** `/providers` may return a raw array or an object wrapping the list. */
 function normalizeProvidersPayload(data) {
@@ -94,6 +93,15 @@ async function parseJsonResponse(res) {
   }
 }
 
+function setFindFeedback(text, variant) {
+  const el = document.getElementById('find-feedback');
+  if (!el) return;
+  el.textContent = text || '';
+  el.classList.remove('is-error', 'is-ok');
+  if (variant === 'error') el.classList.add('is-error');
+  if (variant === 'ok') el.classList.add('is-ok');
+}
+
 function showView(name) {
   document.querySelectorAll('.view').forEach((el) => {
     el.hidden = el.id !== `view-${name}`;
@@ -119,19 +127,37 @@ function syncSessionBlockDaysHidden(sessionBlock) {
   hidden.value = selected?.dataset.day ?? '';
 }
 
-function resetProviderWizard() {
+function showProviderRegistrationChrome() {
+  const succ = document.getElementById('provider-session-success');
+  if (succ) succ.hidden = true;
+  const wiz = document.getElementById('provider-wizard');
+  if (wiz) wiz.hidden = false;
+  const heading = document.getElementById('prov-heading');
+  if (heading) {
+    heading.hidden = false;
+    heading.textContent = 'Register your club';
+  }
+  const fb = document.getElementById('provider-feedback');
+  if (fb) {
+    fb.hidden = false;
+    fb.textContent = '';
+    fb.classList.remove('is-error', 'is-ok');
+  }
+  document.getElementById('provider-content-card')?.classList.remove('content-card--provider-done');
+}
+
+/** Clears forms and session rows; does not toggle success vs wizard (use with showProviderRegistrationChrome). */
+function resetProviderFormFieldsOnly() {
   createdProviderId = null;
   const providerForm = document.getElementById('form-provider');
   const main = document.getElementById('provider-step-main');
   const sessions = document.getElementById('provider-step-sessions');
-  const heading = document.getElementById('prov-heading');
   const save = document.getElementById('save-provider-sessions');
   const rows = document.getElementById('session-rows');
-  if (!main || !sessions || !heading || !save || !rows) return;
+  if (!main || !sessions || !save || !rows) return;
   if (providerForm) providerForm.hidden = false;
   main.hidden = false;
   sessions.hidden = true;
-  heading.textContent = 'Register your club';
   save.disabled = true;
   while (rows.children.length > 1) {
     rows.removeChild(rows.lastElementChild);
@@ -153,8 +179,33 @@ function resetProviderWizard() {
       fillSelectWithActivities(sel, providerActivitiesCache ?? []);
     }
   }
+  document.getElementById('form-provider')?.reset();
+  document.getElementById('form-session')?.reset();
   updateProviderSelectStyles();
   clearProviderFieldErrors();
+}
+
+function resetProviderWizard() {
+  showProviderRegistrationChrome();
+  resetProviderFormFieldsOnly();
+}
+
+function showProviderSessionSaved(message) {
+  const msgEl = document.getElementById('provider-success-message');
+  if (msgEl) msgEl.textContent = message;
+  const wiz = document.getElementById('provider-wizard');
+  if (wiz) wiz.hidden = true;
+  const succ = document.getElementById('provider-session-success');
+  if (succ) succ.hidden = false;
+  const heading = document.getElementById('prov-heading');
+  if (heading) heading.hidden = true;
+  const fb = document.getElementById('provider-feedback');
+  if (fb) {
+    fb.hidden = true;
+    fb.textContent = '';
+    fb.classList.remove('is-error', 'is-ok');
+  }
+  document.getElementById('provider-content-card')?.classList.add('content-card--provider-done');
 }
 
 function clearProviderFieldErrors() {
@@ -490,7 +541,11 @@ document.getElementById('save-provider')?.addEventListener('click', async () => 
     const sessions = document.getElementById('provider-step-sessions');
     if (sessions) sessions.hidden = false;
     const heading = document.getElementById('prov-heading');
-    if (heading) heading.textContent = "Register your club's sessions";
+    if (heading) {
+      heading.hidden = false;
+      heading.textContent = "Register your club's sessions";
+    }
+    feedback.hidden = false;
     const save = document.getElementById('save-provider-sessions');
     if (save) save.disabled = false;
   } catch (err) {
@@ -561,13 +616,10 @@ document.getElementById('form-session')?.addEventListener('submit', async (e) =>
         return;
       }
     }
-    feedback.classList.add('is-ok');
-    feedback.textContent =
+    const okMsg =
       blocks.length > 1 ? `${blocks.length} sessions saved successfully.` : 'Session saved successfully.';
-    resetProviderWizard();
-    document.getElementById('form-provider')?.reset();
-    sessionForm.reset();
-    updateProviderSelectStyles();
+    showProviderSessionSaved(okMsg);
+    resetProviderFormFieldsOnly();
     providersLoaded = false;
     if (!document.getElementById('view-find').hidden) {
       loadClubData();
@@ -584,19 +636,117 @@ function providerActivityLabel(p) {
   if (p.main_activity) return p.main_activity;
   if (p.session_activity) return p.session_activity;
   if (Array.isArray(p.activities) && p.activities.length) {
-    const a = p.activities[0];
-    return typeof a === 'string' ? a : a?.name;
+    const parts = p.activities
+      .map((a) => {
+        if (typeof a === 'string') return a.trim();
+        const { label } = activityIdAndLabel(a);
+        return (label || '').trim();
+      })
+      .filter(Boolean);
+    return parts.join(', ');
   }
   return '';
 }
 
-async function deleteProviderById(id) {
+/** Single club from GET JSON (object or wrapped). */
+function normalizeSingleProviderPayload(data) {
+  if (data == null) return null;
+  if (Array.isArray(data)) return data[0] ?? null;
+  if (typeof data === 'object') {
+    if (Array.isArray(data.providers) && data.providers.length) {
+      return data.providers[0];
+    }
+    if (data.data != null && typeof data.data === 'object' && !Array.isArray(data.data)) {
+      return data.data;
+    }
+    if (data.provider != null && typeof data.provider === 'object') {
+      return data.provider;
+    }
+    if (data.name != null || data.id != null) return data;
+  }
+  return null;
+}
+
+async function getProviderById(id) {
   const paths = [`/providers/${encodeURIComponent(id)}`, `/provider/${encodeURIComponent(id)}`];
-  let res = await fetch(`${API_BASE}${paths[0]}`, { method: 'DELETE' });
+  let res;
+  try {
+    res = await fetch(`${API_BASE}${paths[0]}`);
+  } catch {
+    throw new Error('Could not load club (network).');
+  }
   if ((res.status === 404 || res.status === 405) && paths[1]) {
-    res = await fetch(`${API_BASE}${paths[1]}`, { method: 'DELETE' });
+    try {
+      res = await fetch(`${API_BASE}${paths[1]}`);
+    } catch {
+      throw new Error('Could not load club (network).');
+    }
   }
   if (!res.ok) {
+    let msg = `Error ${res.status}`;
+    try {
+      const errBody = await parseJsonResponse(res);
+      if (errBody && typeof errBody === 'object' && typeof errBody.message === 'string') {
+        msg = errBody.message;
+      }
+    } catch {
+      /* ignore */
+    }
+    throw new Error(msg);
+  }
+  const raw = await parseJsonResponse(res);
+  return normalizeSingleProviderPayload(raw);
+}
+
+function formatInstagramLine(ig) {
+  if (ig == null || String(ig).trim() === '') return '';
+  const s = String(ig).trim();
+  return s.startsWith('@') ? s : `@${s}`;
+}
+
+/** Address, email, instagram, phone — only non-empty values (for expanded club row). */
+function fillClubRowDetails(container, d) {
+  container.replaceChildren();
+  container.classList.remove('club-row-details--filled');
+  const addLine = (text) => {
+    const t = text != null ? String(text).trim() : '';
+    if (!t) return;
+    const line = document.createElement('p');
+    line.className = 'club-row-detail-line';
+    line.textContent = t;
+    container.appendChild(line);
+  };
+  addLine(d.address);
+  if (d.email != null) addLine(d.email);
+  addLine(formatInstagramLine(d.instagram));
+  addLine(d.phone);
+  if (container.childElementCount > 0) {
+    container.classList.add('club-row-details--filled');
+  }
+}
+
+/** DELETE is cross-origin preflight; API must allow DELETE + OPTIONS for this page’s origin. */
+async function deleteProviderById(id) {
+  const paths = [`/providers/${encodeURIComponent(id)}`, `/provider/${encodeURIComponent(id)}`];
+  const init = { method: 'DELETE' };
+
+  let res;
+  try {
+    res = await fetch(`${API_BASE}${paths[0]}`, init);
+  } catch {
+    throw new Error('NETWORK_OR_CORS');
+  }
+  if ((res.status === 404 || res.status === 405) && paths[1]) {
+    try {
+      res = await fetch(`${API_BASE}${paths[1]}`, init);
+    } catch {
+      throw new Error('NETWORK_OR_CORS');
+    }
+  }
+  if (!res.ok) {
+    if (res.status === 0) {
+      throw new Error('NETWORK_OR_CORS');
+    }
     let msg = `Error ${res.status}`;
     try {
       const data = await parseJsonResponse(res);
@@ -610,43 +760,10 @@ async function deleteProviderById(id) {
   }
 }
 
-function formatProviderDetails(p) {
-  const lines = [
-    p.name,
-    p.address,
-    [p.city, p.state].filter(Boolean).join(', '),
-    p.phone,
-    p.instagram,
-    p.description,
-  ].filter(Boolean);
-  return lines.length ? lines.join('\n') : 'No extra details.';
-}
-
-function updateSelectPlaceholderStyles() {
-  document.querySelectorAll('.find-select').forEach((sel) => {
-    sel.classList.toggle('has-value', Boolean(sel.value));
-  });
-}
-
-function attachFilterListeners() {
-  if (filterListenersAttached) return;
-  filterListenersAttached = true;
-  document.getElementById('filter-name')?.addEventListener('input', renderClubList);
-  ['filter-city', 'filter-activity'].forEach((id) => {
-    const el = document.getElementById(id);
-    if (!el) return;
-    const run = () => {
-      updateSelectPlaceholderStyles();
-      renderClubList();
-    };
-    el.addEventListener('change', run);
-    el.addEventListener('input', run);
-  });
-}
-
 function renderClubList() {
   const ul = document.getElementById('club-list');
   if (!ul) return;
+  setFindFeedback('', null);
   const list = allProviders;
   ul.replaceChildren();
 
@@ -664,6 +781,9 @@ function renderClubList() {
   list.forEach((p) => {
     const li = document.createElement('li');
     li.className = 'club-row';
+
+    const top = document.createElement('div');
+    top.className = 'club-row-top';
 
     const main = document.createElement('div');
     main.className = 'club-row-main';
@@ -688,20 +808,58 @@ function renderClubList() {
 
     main.appendChild(titleRow);
 
-    const activityEl = document.createElement('div');
-    activityEl.className = 'club-row-activity';
-    activityEl.textContent = providerActivityLabel(p) || '—';
-    main.appendChild(activityEl);
+    const activityLabel = providerActivityLabel(p);
+    if (activityLabel) {
+      const activityEl = document.createElement('div');
+      activityEl.className = 'club-row-activity';
+      activityEl.textContent = activityLabel;
+      main.appendChild(activityEl);
+    }
 
     const actions = document.createElement('div');
     actions.className = 'club-row-actions';
 
+    const details = document.createElement('div');
+    details.className = 'club-row-details';
+    details.id = p.id != null ? `club-details-${p.id}` : `club-details-noid-${Math.random().toString(36).slice(2, 9)}`;
+    details.hidden = true;
+
     const btnInfo = document.createElement('button');
     btnInfo.type = 'button';
-    btnInfo.className = 'btn-pill btn-pill--small btn-pill--primary btn-pill--club-info';
+    btnInfo.className = 'btn-pill btn-pill--small btn-pill--primary';
     btnInfo.textContent = '+ info';
-    btnInfo.addEventListener('click', () => {
-      alert(formatProviderDetails(p));
+    btnInfo.setAttribute('aria-expanded', 'false');
+    btnInfo.setAttribute('aria-controls', details.id);
+    btnInfo.addEventListener('click', async () => {
+      if (!details.hidden) {
+        details.hidden = true;
+        details.classList.remove('club-row-details--filled');
+        details.replaceChildren();
+        btnInfo.textContent = '+ info';
+        btnInfo.setAttribute('aria-expanded', 'false');
+        return;
+      }
+      btnInfo.disabled = true;
+      try {
+        setFindFeedback('', null);
+        let data = p;
+        if (p.id != null) {
+          const fresh = await getProviderById(p.id);
+          if (fresh) data = fresh;
+        }
+        fillClubRowDetails(details, data);
+        if (details.childElementCount === 0) {
+          details.hidden = true;
+        } else {
+          details.hidden = false;
+          btnInfo.textContent = '- info';
+          btnInfo.setAttribute('aria-expanded', 'true');
+        }
+      } catch (err) {
+        setFindFeedback(err?.message || 'Could not load club details.', 'error');
+      } finally {
+        btnInfo.disabled = false;
+      }
     });
     actions.appendChild(btnInfo);
 
@@ -725,66 +883,34 @@ function renderClubList() {
       btnDelete.disabled = true;
       btnInfo.disabled = true;
       try {
+        setFindFeedback('', null);
         await deleteProviderById(p.id);
         allProviders = allProviders.filter((x) => String(x.id) !== String(p.id));
-        fillCitySelect();
-        updateSelectPlaceholderStyles();
         renderClubList();
       } catch (err) {
-        alert(err.message || 'Could not delete club.');
+        const msg =
+          err?.message === 'NETWORK_OR_CORS'
+            ? 'Could not delete this club.'
+            : err?.message || 'Could not delete this club.';
+        if (err?.message === 'NETWORK_OR_CORS') {
+          console.warn(
+            'Delete failed (often CORS): allow HTTP DELETE and OPTIONS on the API for origin',
+            window.location.origin
+          );
+        }
+        setFindFeedback(msg, 'error');
         btnDelete.disabled = false;
         btnInfo.disabled = false;
       }
     });
     actions.appendChild(btnDelete);
 
-    li.appendChild(main);
-    li.appendChild(actions);
+    top.appendChild(main);
+    top.appendChild(actions);
+    li.appendChild(top);
+    li.appendChild(details);
     ul.appendChild(li);
   });
-}
-
-function fillCitySelect() {
-  const sel = document.getElementById('filter-city');
-  if (!sel) return;
-  const current = sel.value;
-  const cities = [
-    ...new Set(allProviders.map((p) => (p.city || '').trim()).filter(Boolean)),
-  ].sort();
-  sel.replaceChildren();
-  const opt0 = document.createElement('option');
-  opt0.value = '';
-  opt0.textContent = 'All cities';
-  sel.appendChild(opt0);
-  cities.forEach((c) => {
-    const o = document.createElement('option');
-    o.value = c;
-    o.textContent = c;
-    sel.appendChild(o);
-  });
-  if (cities.includes(current)) sel.value = current;
-  updateSelectPlaceholderStyles();
-}
-
-function fillActivitySelect(activities) {
-  const sel = document.getElementById('filter-activity');
-  if (!sel) return;
-  const current = sel.value;
-  sel.replaceChildren();
-  const opt0 = document.createElement('option');
-  opt0.value = '';
-  opt0.textContent = 'All activities';
-  sel.appendChild(opt0);
-  activities.forEach((a) => {
-    const { id, label } = activityIdAndLabel(a);
-    if (id == null) return;
-    const o = document.createElement('option');
-    o.value = id;
-    o.textContent = label || `Activity ${id}`;
-    sel.appendChild(o);
-  });
-  if ([...sel.options].some((o) => o.value === current)) sel.value = current;
-  updateSelectPlaceholderStyles();
 }
 
 async function loadClubData() {
@@ -806,8 +932,6 @@ async function loadClubData() {
       if (!actRes.ok) {
         console.warn('GET /activities failed:', actRes.status);
       }
-      fillCitySelect();
-      fillActivitySelect(providerActivitiesCache);
       providersLoaded = true;
     } catch (e) {
       console.error(e);
@@ -825,6 +949,5 @@ async function loadClubData() {
       return;
     }
   }
-  attachFilterListeners();
   renderClubList();
 }
